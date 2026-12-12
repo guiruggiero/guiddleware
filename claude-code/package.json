@@ -9,7 +9,7 @@
         "@sentry/node": "^11.22.0",
         "express": "^5.2.1",
         "express-rate-limit": "^8.7.4",
-        "helmet": "^8.2.0"
+        "helmet": "^9.0.0"
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
