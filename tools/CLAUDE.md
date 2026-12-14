@@ -44,11 +44,13 @@ Being replaced by Settle Up (Splitwise started charging for API usage). Both rou
 
 ### On Air sign
 
-`POST /onairsign` — sets the sign's color by writing the Adafruit IO `on-air-sign` feed (the Pico listens over MQTT). Accepts `{state: "off"|"yellow"|"red", minutes?: 1-480}`; the feed value is built server-side (`red:60` makes the Pico hold 60 minutes instead of 5; `off` ignores `minutes`). The only browser-facing route: see Auth. Returns `{value}`.
+`POST /onairsign` — sets the sign's color by writing the Adafruit IO `control` feed (the Pico listens over MQTT). Accepts `{state: "off"|"yellow"|"red", minutes?: 1-480}`; the feed value is built server-side (`red:60` makes the Pico hold 60 minutes instead of 5; `off` ignores `minutes`). The only browser-facing route, also open to server-to-server consumers (GuiDo, Guindex): see Auth. Returns `{value}`.
+
+`GET /onairsign` (consumers only — the browser CORS config allows POST alone) returns `{state, online, ageSeconds}`. `state` is the color the sign reports showing, from its report on the `sign` feed (sent on each color change, so seconds old, or up to 60s); `online` is false when the report is older than 150s, in which case `state` is unreliable.
 
 ## Auth
 
-**Browser route (`/onairsign`)**: mounted before `authenticate`, with its own chain in `index.js`: CORS (only `guiruggiero.com` and the website's ngrok testing domain) → `authenticateOwner` (in `auth.js`) → per-minute rate limit. It verifies a Firebase ID token (`Authorization: Bearer`) with `firebase-admin`'s `verifyIdToken` and requires the `uid` to be the owner's (same as the website's `firestore.rules`). CORS only stops other websites; the token check is the real protection.
+**`/onairsign`**: mounted before `authenticate`, and dispatched in `index.js` by token type — a valid consumer bearer token takes the consumer chain (`authenticate` → consumer rate limit), anything else takes the browser chain below. Browser chain: CORS (only `guiruggiero.com` and the website's ngrok testing domain) → `authenticateOwner` (in `auth.js`) → per-minute rate limit. It verifies a Firebase ID token (`Authorization: Bearer`) with `firebase-admin`'s `verifyIdToken` and requires the `uid` to be the owner's (same as the website's `firestore.rules`). CORS only stops other websites; the token check is the real protection.
 
 **Server-to-server routes (everything else)**: each route requires `Authorization: Bearer <token>`, validated in `auth.js` against any env var named `GUIDDLEWARE_SECRET_<CONSUMER>`. The matched consumer is tagged on Sentry events (`req.consumer`), not used for branching. Rate-limited to 10 requests per 10 minutes per consumer (`express-rate-limit`, keyed off `req.consumer`). `helmet()` disables `X-Powered-By` and applies other HTTP header hardening.
 
@@ -85,7 +87,7 @@ Kept in `tools/.env` (gitignored). Also needs `tools/service-account-key.json` (
 - `SETTLEUP_BOT_EMAIL`/`SETTLEUP_BOT_PASSWORD` — dedicated bot credentials, created manually; see `scripts/settleup-setup.md`
 - `SETTLEUP_GROUP_ID_HOUSEHOLD`/`SETTLEUP_GROUP_ID_PERSONAL` — the bot needs read/write permission (level `20`) on each, granted via the app
 - `SETTLEUP_MEMBER_ID_*` — per-group IDs (Gui's ID differs between groups); found via `node --env-file=.env scripts/settleUpDiscover.js`
-- `ADAFRUIT_IO_KEY` — Adafruit IO key with write access to the `on-air-sign` feed; stays server-side, never sent to the browser
+- `ADAFRUIT_IO_KEY` — Adafruit IO key with write access to the `control` feed, and read access to `sign`; stays server-side, never sent to the browser
 - `GOOGLE_OAUTH_*`/`GOOGLE_TASKS_*` — OAuth Desktop client in the `guiruggiero` GCP project, consent screen published to "In production" (no fixed token expiry); `getGoogleOAuthToken.js`/`listGoogleTaskLists.js` are one-off local scripts, not deployed
 
 ## Deploy

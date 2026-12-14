@@ -3,9 +3,9 @@ import * as Sentry from "@sentry/node";
 import {onRequest} from "firebase-functions/v2/https";
 import express from "express";
 import helmet from "helmet";
-import rateLimit from "express-rate-limit";
+import {rateLimit} from "express-rate-limit";
 import cors from "cors";
-import {authenticate, authenticateOwner} from "./auth.js";
+import {authenticate, authenticateOwner, hasConsumerToken} from "./auth.js";
 import onAirSignRouter from "./routes/onAirSign.js";
 import splitwiseRouter from "./routes/splitwise.js";
 import settleUpRouter from "./routes/settleUp.js";
@@ -56,9 +56,13 @@ const app = express();
 app.use(helmet()); // HTTP header security
 app.use(express.json());
 
-// Owner (browser) route: Firebase ID token, so before `authenticate`
-app.use("/onairsign", ownerCors, authenticateOwner, ownerRateLimit,
-  onAirSignRouter);
+// On Air sign: browser (ID token) or consumer (bearer), before `authenticate`
+const ownerOnAir = express.Router();
+ownerOnAir.use(ownerCors, authenticateOwner, ownerRateLimit, onAirSignRouter);
+const consumerOnAir = express.Router();
+consumerOnAir.use(authenticate, toolsRateLimit, onAirSignRouter);
+app.use("/onairsign", (req, res, next) =>
+  (hasConsumerToken(req) ? consumerOnAir : ownerOnAir)(req, res, next));
 
 // Consumer (server-to-server) routes
 app.use(authenticate);

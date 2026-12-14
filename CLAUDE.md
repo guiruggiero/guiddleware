@@ -18,7 +18,7 @@ Each consumer (Guimail, GuiDo, future webhooks) authenticates with its own per-c
 
 - **Guimail** calls `tools/` directly from its own Cloud Function (server-to-server, no browser involved) — see `guimail/agent/utils/guiddleware.js`
 - **Website admin page** calls `tools/`' `/onairsign` from the browser, authenticated with the owner's Firebase ID token instead of a consumer bearer token — see `tools/CLAUDE.md`
-- **GuiDo** calls `tools/` directly from its own Express server (`guido/src/utils/guiddleware.js`), covering Google Tasks, Splitwise, Calendar, FlightAware, and Trello. Also calls `claude-code/` directly (`guido/src/utils/claudeCode.js`), as a `CLAUDE_CODE_GATEWAY_SECRET_GUIDO` consumer
+- **GuiDo** calls `tools/` directly from its own Express server (`guido/src/utils/guiddleware.js`), covering Google Tasks, Splitwise, Calendar, FlightAware, Trello, and the On Air sign (`/onairsign`, read and write, with its bearer token). Also calls `claude-code/` directly (`guido/src/utils/claudeCode.js`), as a `CLAUDE_CODE_GATEWAY_SECRET_GUIDO` consumer
 
 ## SonarQube Cloud
 

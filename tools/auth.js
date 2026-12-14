@@ -17,6 +17,12 @@ for (const [key, value] of Object.entries(process.env)) {
   }
 }
 
+// True when the bearer token belongs to a consumer, not a Firebase user
+export const hasConsumerToken = (req) => {
+  const signature = req.headers.authorization?.split(" ")[1];
+  return !!signature && consumerBySecret.has(signature);
+};
+
 // Validates the bearer token and attaches the resolved consumer to the request
 export const authenticate = (req, res, next) => {
   const authHeader = req.headers.authorization;

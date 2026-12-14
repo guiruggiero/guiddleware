@@ -8,7 +8,13 @@ const adafruitClient = createRetryClient({
   headers: {"X-AIO-Key": process.env.ADAFRUIT_IO_KEY},
 });
 
-// Writes a value to the `on-air-sign` feed
-export const setSignFeed = async (value) => {
-  await adafruitClient.post("/feeds/on-air-sign/data", {value});
+// Reads the sign's latest report from the `sign` feed
+export const getSignState = async () => {
+  const res = await adafruitClient.get("/feeds/sign/data/last");
+  return {...JSON.parse(res.data.value), createdAt: res.data.created_at};
+};
+
+// Sends a command (e.g. "red:60") to the sign's `control` feed
+export const sendSignCommand = async (value) => {
+  await adafruitClient.post("/feeds/control/data", {value});
 };

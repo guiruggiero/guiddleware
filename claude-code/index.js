@@ -3,7 +3,7 @@ import * as Sentry from "@sentry/node";
 import {homedir} from "node:os";
 import express from "express";
 import helmet from "helmet";
-import rateLimit from "express-rate-limit";
+import {rateLimit} from "express-rate-limit";
 import {authenticate} from "./auth.js";
 import {execSync, spawn} from "node:child_process";
 

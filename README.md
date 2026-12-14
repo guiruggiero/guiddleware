@@ -13,11 +13,11 @@ Three independently-deployed pieces:
 - FlightAware: resolve an IATA flight number to a live-tracking link
 - Google Tasks: create/list/complete to-do items (OAuth2, since personal task lists have no service-account sharing mechanism)
 - Google Sheets: batch-write cell ranges to any spreadsheet the service account can access; no hardcoded spreadsheet, callers say which one
-- On Air sign: set the sign's color (off/yellow/red) by writing the Adafruit IO feed; the only browser-facing route, called from the website's admin page
+- On Air sign: set the sign's color (off/yellow/red) by writing the Adafruit IO `control` feed, and read what the sign reports on its `sign` feed; the only browser-facing route (the website's admin page), also open to GuiDo and Guindex
 - Trello: create cards on a named list, full-text title search (excluding Done), update title/notes/list (absolute or left/right)
 - One Cloud Function wrapping an Express app (real internal path routing), deployed into the same shared Firebase project as Guimail's and the website's own functions
 - Per-consumer bearer token auth; each caller is tagged for attribution, never for branching logic
-- The browser route (On Air sign) skips that and requires the owner's Firebase ID token instead, with CORS locked to the website
+- The On Air sign route accepts either a consumer bearer token or, from the browser, the owner's Firebase ID token (CORS locked to the website)
 - Rate-limited per consumer; `helmet` for HTTP header security
 
 #### Claude Code Gateway (`claude-code/`)
